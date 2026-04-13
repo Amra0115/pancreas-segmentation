@@ -1,0 +1,59 @@
+# ─── Paths ────────────────────────────────────────────────────────────────────
+paths:
+  base:    "/kaggle/input/pancreas-ct"
+  output:  "./results"
+
+# ─── Dataset ──────────────────────────────────────────────────────────────────
+dataset:
+  num_patients:        2          # set to null for all 82 patients
+  patch_size:          [128, 128, 16]
+  overlap:             0.5
+  min_pancreas_pct:    0.05       # minimum pancreas fraction per patch
+  window_min:          -125       # HU windowing lower bound
+  window_max:          275        # HU windowing upper bound
+  augment:             false
+  num_augmentations:   3
+  val_split:           0.2
+  random_state:        42
+
+# ─── Training ─────────────────────────────────────────────────────────────────
+training:
+  epochs:              50
+  batch_size:          2
+  learning_rate:       0.0001
+  patience_es:         10         # early stopping patience
+  patience_lr:         5          # LR reduction patience
+  lr_factor:           0.2
+  min_lr:              0.000001
+
+# ─── Models ───────────────────────────────────────────────────────────────────
+# Set enabled: true/false to control which models are trained
+models:
+  unet:
+    enabled:       true
+    num_filters:   16
+  vnet:
+    enabled:       true
+    num_filters:   16
+  attention_unet:
+    enabled:       true
+    num_filters:   16
+  nnu_net:
+    enabled:       true
+    base_filters:  16
+    depth:         4
+    dropout:       0.3
+  unetpp:
+    enabled:       true
+    base_filters:  16
+    depth:         4
+    dropout:       0.3
+  deeplabv3:
+    enabled:       true
+    base_filters:  16
+
+# ─── Pipeline ─────────────────────────────────────────────────────────────────
+pipeline:
+  localizer:    "nnu_net"    # Stage 1 model
+  segmenter:    "vnet"       # Stage 2 model
+  bbox_margin:  10           # voxel margin around detected region
